@@ -1,48 +1,52 @@
-module "eks" {
-  source  = "terraform-aws-modules/eks/aws"
-  version = "~> 21.0"
-
-  name               = "eks-cluster-aws"
-  kubernetes_version = "1.33"
-
-  # addons = {
-  #   coredns                = {}
-  #   eks-pod-identity-agent = {
-  #     before_compute = true
-  #   }
-  #   kube-proxy             = {}
-  #   vpc-cni                = {
-  #     before_compute = true
-  #   }
-  # }
-
-  # Optional
-  endpoint_public_access = true
-
-  # Optional: Adds the current caller identity as an administrator via cluster access entry
-  enable_cluster_creator_admin_permissions = true
-
-  vpc_id                   = "vpc-0fcbf944165ec4597"
-  subnet_ids               = ["subnet-02b2facb986b86601", "subnet-004e12cfcbc98b621", "subnet-0e9272cbed90dc89c"]
-  control_plane_subnet_ids = ["subnet-02b2facb986b86601", "subnet-004e12cfcbc98b621", "subnet-0e9272cbed90dc89c"]
-
-  # EKS Managed Node Group(s)
-  eks_managed_node_groups = {
-    example = {
-      # Starting on 1.30, AL2023 is the default AMI type for EKS managed node groups
-      ami_type       = "AL2023_x86_64_STANDARD"
-      instance_types = ["t3.xlarge"]
-
-      min_size     = 1
-      max_size     = 10
-      desired_size = 1
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
     }
-  }
-
-  tags = {
-    Environment = "dev"
-    Terraform   = "true"
   }
 }
 
-# Pushed
+provider "aws" {
+  region = var.aws_region
+}
+
+resource "aws_eks_cluster" "this" {
+  name     = var.cluster_name
+  role_arn = aws_iam_role.eks_cluster.arn
+
+  access_config {
+    authentication_mode                         = "API"
+    bootstrap_cluster_creator_admin_permissions = true
+  }
+
+  vpc_config {
+    subnet_ids              = var.private_subnet_ids
+    endpoint_private_access = true
+    endpoint_public_access  = true
+    public_access_cidrs      = [var.admin_cidr]
+  }
+
+  depends_on = [aws_iam_role_policy_attachment.eks_cluster]
+}
+
+resource "aws_eks_node_group" "workers" {
+  cluster_name    = aws_eks_cluster.this.name
+  node_group_name = "workers"
+  node_role_arn   = aws_iam_role.eks_workers.arn
+  subnet_ids      = var.private_subnet_ids
+  instance_types  = ["t3.large"]
+  ami_type        = "AL2023_x86_64_STANDARD"
+
+  scaling_config {
+    min_size     = 1
+    max_size     = 10
+    desired_size = 1
+  }
+
+  lifecycle {
+    ignore_changes = [scaling_config[0].desired_size]
+  }
+
+  depends_on = [aws_iam_role_policy_attachment.eks_workers]
+}
