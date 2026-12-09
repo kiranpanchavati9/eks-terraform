@@ -18,8 +18,3 @@ variable "private_subnet_ids" {
     "subnet-0e9272cbed90dc89c",
   ]
 }
-
-variable "admin_cidr" {
-  type        = string
-  description = "Trusted public CIDR for Kubernetes API access, such as your public IP with /32."
-}
