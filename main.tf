@@ -29,6 +29,17 @@ resource "aws_eks_cluster" "this" {
   depends_on = [aws_iam_role_policy_attachment.eks_cluster]
 }
 
+
+resource "aws_vpc_security_group_ingress_rule" "eks_api_from_ec2" {
+  ip_protocol       = "tcp"
+  from_port = 443
+  to_port = 443
+  security_group_id = aws_eks_cluster.this.vpc_config[0].cluster_security_group_id
+  description = "Allow kubectl from the EC2 admin host"
+  referenced_security_group_id = "sg-02d2ebc3b9af4f158"
+}
+
+
 resource "aws_eks_node_group" "workers" {
   cluster_name    = aws_eks_cluster.this.name
   node_group_name = "workers"
@@ -49,3 +60,4 @@ resource "aws_eks_node_group" "workers" {
 
   depends_on = [aws_iam_role_policy_attachment.eks_workers]
 }
+
