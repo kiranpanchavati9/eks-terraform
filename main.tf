@@ -75,13 +75,14 @@ resource "null_resource" "kubeconfig" {
     command     = <<-EOT
       cd /tmp
 
-      # AWS CLI -> /usr/bin
+      # AWS CLI
       curl -sSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip
       yum install -y unzip
       unzip -oq awscliv2.zip
-      ./aws/install --update -b /usr/bin
+      ./aws/install --update
+      ln -sf /usr/local/aws-cli/v2/current/bin/aws /usr/bin/aws
 
-      # kubectl -> /usr/bin
+      # kubectl
       curl -sSLO https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl
       install -m 0755 kubectl /usr/bin/kubectl
 
