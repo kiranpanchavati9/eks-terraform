@@ -66,11 +66,32 @@ resource "aws_eks_node_group" "workers" {
 }
 
 resource "null_resource" "kubeconfig" {
-
   triggers = {
     cluster = timestamp()
   }
+
   provisioner "local-exec" {
-    command = "rm -rf ~/.kube ; aws eks update-kubeconfig --name dev-eks"
+    interpreter = ["/bin/bash", "-c"]
+    command     = <<-EOT
+      set -e
+
+      # Install AWS CLI v2 only if it's missing
+      if ! command -v aws >/dev/null 2>&1; then
+        cd /tmp
+        curl -sSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
+        yum install -y unzip
+        unzip -oq awscliv2.zip
+        ./aws/install --update
+      fi
+      export PATH=$PATH:/usr/local/bin
+
+      aws --version
+      aws sts get-caller-identity
+
+      rm -rf ~/.kube
+      aws eks update-kubeconfig --name ${aws_eks_cluster.this.name} --region us-east-1
+    EOT
   }
+
+  depends_on = [aws_eks_node_group.workers]
 }
