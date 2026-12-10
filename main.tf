@@ -73,23 +73,25 @@ resource "null_resource" "kubeconfig" {
   provisioner "local-exec" {
     interpreter = ["/bin/bash", "-c"]
     command     = <<-EOT
-      set -e
-
-      # Install AWS CLI v2 only if it's missing
-      if ! command -v aws >/dev/null 2>&1; then
-        cd /tmp
-        curl -sSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
-        yum install -y unzip
-        unzip -oq awscliv2.zip
-        ./aws/install --update
-      fi
       export PATH=$PATH:/usr/local/bin
+      cd /tmp
+
+      # AWS CLI
+      curl -sSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip
+      yum install -y unzip
+      unzip -oq awscliv2.zip
+      ./aws/install --update
+
+      # kubectl
+      curl -sSLO https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl
+      install -m 0755 kubectl /usr/local/bin/kubectl
+
+      # kubeconfig
+      aws eks update-kubeconfig --name ${aws_eks_cluster.this.name} --region us-east-1
 
       aws --version
-      aws sts get-caller-identity
-
-      rm -rf ~/.kube
-      aws eks update-kubeconfig --name ${aws_eks_cluster.this.name} --region us-east-1
+      kubectl version --client
+      kubectl get nodes
     EOT
   }
 
