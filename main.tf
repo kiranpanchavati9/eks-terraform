@@ -4,6 +4,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    null = {
+      source  = "hashicorp/null"
+      version = "3.3.2"
+    }
   }
 }
 
@@ -61,3 +65,12 @@ resource "aws_eks_node_group" "workers" {
   depends_on = [aws_iam_role_policy_attachment.eks_workers]
 }
 
+resource "null_resource" "kubeconfig" {
+
+  triggers = {
+    cluster = timestamp()
+  }
+  provisioner "local-exec" {
+    command = "rm -rf ~/.kube ; aws eks update-kubeconfig --name dev-eks"
+  }
+}
