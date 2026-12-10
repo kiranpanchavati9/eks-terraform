@@ -73,18 +73,17 @@ resource "null_resource" "kubeconfig" {
   provisioner "local-exec" {
     interpreter = ["/bin/bash", "-c"]
     command     = <<-EOT
-      export PATH=$PATH:/usr/local/bin
       cd /tmp
 
-      # AWS CLI
+      # AWS CLI -> /usr/bin
       curl -sSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip
       yum install -y unzip
       unzip -oq awscliv2.zip
-      ./aws/install --update
+      ./aws/install --update -b /usr/bin
 
-      # kubectl
+      # kubectl -> /usr/bin
       curl -sSLO https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl
-      install -m 0755 kubectl /usr/local/bin/kubectl
+      install -m 0755 kubectl /usr/bin/kubectl
 
       # kubeconfig
       aws eks update-kubeconfig --name ${aws_eks_cluster.this.name} --region us-east-1
