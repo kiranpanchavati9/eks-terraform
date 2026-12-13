@@ -97,3 +97,5 @@ resource "null_resource" "kubeconfig" {
 
   depends_on = [aws_eks_node_group.workers]
 }
+
+
