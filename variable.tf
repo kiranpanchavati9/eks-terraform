@@ -7,3 +7,12 @@ variable "cluster_name" {
   type    = string
   default = "dev-eks"
 }
+
+variable "private_subnet_ids" {
+  description = "Private subnet IDs"
+  type        = list(string)
+  default = [
+    "subnet-0e9272cbed90dc89c",
+    "subnet-05ff6038d2dcf648e"
+  ]
+}
