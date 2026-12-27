@@ -15,3 +15,10 @@ resource "aws_eks_pod_identity_association" "example" {
   service_account = "default"
   role_arn        = "arn:aws:iam::798701233543:role/dev-eks-pod-identity-role"
 }
+
+resource "aws_eks_pod_identity_association" "external-dns" {
+  cluster_name    = aws_eks_cluster.this.name
+  namespace       = "external-dns"
+  service_account = "external-dns"
+  role_arn        = aws_iam_role.external_dns.arn
+}
