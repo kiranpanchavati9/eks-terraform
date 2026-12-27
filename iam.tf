@@ -39,3 +39,54 @@ resource "aws_iam_role_policy_attachment" "eks_workers" {
   role       = aws_iam_role.eks_workers.name
   policy_arn = "arn:aws:iam::aws:policy/${each.value}"
 }
+
+
+## External-DNS IAM Role
+
+resource "aws_iam_role" "external_dns" {
+  name = "${var.cluster_name}-external-dns-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "sts:AssumeRole",
+        "sts:TagSession"
+      ]
+      Principal = {
+        Service = "pods.eks.amazonaws.com"
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "external_dns" {
+  name = "external-dns"
+  role = aws_iam_role.external_dns.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "route53:ChangeResourceRecordSets"
+        ]
+        Resource = [
+          "arn:aws:route53:::hostedzone/Z0948171VPJ67LNJPC3B"
+        ]
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "route53:ListHostedZones",
+          "route53:ListResourceRecordSets",
+          "route53:ListTagsForResource"
+        ]
+        Resource = "*"
+      }
+    ]
+  })
+}
+
