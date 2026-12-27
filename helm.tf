@@ -40,3 +40,14 @@ resource "helm_release" "prometheus-stack" {
     }
   ]
 }
+
+
+resource "helm_release" "nginx-ingress" {
+
+  depends_on = [null_resource.kubeconfig]
+
+  name       = "ingress"
+  repository = "https://kubernetes.github.io/ingress-nginx"
+  chart      = "ingress-nginx"
+}
+
