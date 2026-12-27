@@ -28,7 +28,7 @@ resource "helm_release" "prometheus-stack" {
   name       = "prometheus-stack"
   repository = "https://prometheus-community.github.io/helm-charts"
   chart      = "kube-prometheus-stack"
-  values     = ["prom-stack-values.yml"]
+  values     = [file("prom-stack-values.yml")]
   set = [
     {
       name  = "prometheus.service.type"
