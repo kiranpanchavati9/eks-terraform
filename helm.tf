@@ -25,7 +25,7 @@ resource "helm_release" "argocd" {
       value = "argocd-${var.env}.kiranpanchavati.in"
     },
     {
-      name = "configs.params.server.insecure"
+      name = "configs.params.server\\.insecure"
       value = true
     }
   ]
