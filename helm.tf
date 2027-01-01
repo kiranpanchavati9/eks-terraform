@@ -23,6 +23,10 @@ resource "helm_release" "argocd" {
     {
       name = "global.domain"
       value = "argocd-${var.env}.kiranpanchavati.in"
+    },
+    {
+      name = "configs.params.server.insecure"
+      value = true
     }
   ]
 }
