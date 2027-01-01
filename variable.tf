@@ -16,3 +16,9 @@ variable "private_subnet_ids" {
     "subnet-05ff6038d2dcf648e"
   ]
 }
+
+variable "env" {
+  type        = string
+  description = "Deployment environment"
+  default     = "dev"
+}
