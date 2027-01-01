@@ -26,6 +26,10 @@ resource "helm_release" "prometheus-stack" {
     {
       name  = "grafana.enabled"
       value = "false"
+    },
+    {
+      name  = "prometheus.ingress.enabled"
+      value = "true"
     }
   ]
 }
