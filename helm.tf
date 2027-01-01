@@ -30,6 +30,10 @@ resource "helm_release" "prometheus-stack" {
     {
       name  = "prometheus.ingress.enabled"
       value = "true"
+    },
+    {
+      name  = "prometheus.ingress.ingressClassName"
+      value = "nginx"
     }
   ]
 }
